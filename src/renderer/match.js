@@ -19,14 +19,14 @@ function matchView(d, id, tab) {
     h('header', { class: 'mhead' },
       hud({ duration: d.duration, ...s }, 'big'),
       h('div', { style: { minWidth: 0 } }, h('h1', { class: 'ell' }, modeName(s)), h('p', { class: 'muted', style: { margin: '6px 0 14px' } }, [s.won ? 'Won' : s.won === false ? 'Lost' : null, s.overtime ? 'after overtime' : s.forfeit ? 'by forfeit' : null].filter(Boolean).join(' '), `, ${arena(d.map)}, ${when(d.date)}, ${dur(d.duration)} of play`),
-        me ? h('div', { class: 'kv' }, [['Goals', me.goals], ['Assists', me.assists], ['Saves', me.saves], ['Shots', me.shots], ['Boost per minute', fix(me.boost?.bpm)], ['Rating', rate(me.rating)]].map(([k, v]) => h('div', {}, h('small', {}, k), h('span', { class: `num ${k === 'Rating' ? rateClass(me.rating) : ''}` }, v)))) : null),
+        me ? h('div', { class: 'kv' }, [['Goals', me.goals], ['Assists', me.assists], ['Saves', me.saves], ['Shots', me.shots], ['Boost per minute', fix(me.boost?.bpm)], ['Rating', rate(me.rating)], [KD.label, show(KD, KD.v(s)), KD.tip]].map(([k, v, title]) => h('div', { title }, h('small', {}, k), h('span', { class: `num ${k === 'Rating' ? rateClass(me.rating) : ''}` }, v)))) : null),
       picker('Seen by', players.filter(p => !p.bot).map(p => [p.id, p.name, TEAM_NAME[p.team]]), me?.id, v => { M.pov = v; M.picked.clear(); redraw(); })),
     tabs(TABS.map(([k, l]) => [k, l, k === 'highlights' ? d.highlights.length : k === 'conceded' ? d.review.length : 0]), tab, ctx.setTab), views[tab]?.(ctx) || scoreboardTab(ctx)];
 }
 
 // ---------- Scoreboard ----------
 const mv = p => (p.movement ? (p.movement.pctLowAir || 0) + (p.movement.pctHighAir || 0) : null);
-const COLS = [['score', 'Score', p => p.score], ['goals', 'Goals', p => p.goals], ['assists', 'Assists', p => p.assists], ['saves', 'Saves', p => p.saves], ['shots', 'Shots', p => p.shots], ['demos', 'Demos', p => p.demos], ['bpm', 'Boost/min', p => p.boost?.bpm], ['speed', 'Speed', p => p.movement?.avgSpeed * 0.036, 0, '', 'Average, in km/h'], ['rating', 'Rating', p => p.rating, 2, '', '1.00 is the lobby average']];
+const COLS = [['score', 'Score', p => p.score], ['kd', KD.label, p => KD.v({ me: p }), KD.d, '', KD.tip], ['goals', 'Goals', p => p.goals], ['assists', 'Assists', p => p.assists], ['saves', 'Saves', p => p.saves], ['shots', 'Shots', p => p.shots], ['demos', 'Demos', p => p.demos], ['bpm', 'Boost/min', p => p.boost?.bpm], ['speed', 'Speed', p => p.movement?.avgSpeed * 0.036, 0, '', 'Average, in km/h'], ['rating', 'Rating', p => p.rating, 2, '', '1.00 is the lobby average']];
 const MORE = [['touches', 'Touches', p => p.touches], ['avg', 'Avg boost', p => p.boost?.avg], ['zero', 'On 0 boost', p => p.boost?.pctZero, 0, '%'], ['big', 'Big pads', p => p.boost?.bigPads], ['stolen', 'Stolen pads', p => p.boost?.stolen], ['ss', 'Supersonic', p => p.movement?.pctSupersonic, 0, '%'], ['air', 'In the air', mv, 0, '%'], ['behind', 'Behind ball', p => p.positioning?.pctBehindBall, 0, '%'], ['last', 'Last back', p => p.positioning?.pctLastBack, 0, '%'], ['taken', 'Demoed', p => p.demosTaken]];
 function scoreboardTab({ d, s, me }) {
   const cols = M.wide ? [...COLS, ...MORE] : COLS, [key, dir] = M.sort, sorter = cols.find(c => c[0] === key) || COLS.at(-1);
