@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard, nativeImage, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard, nativeImage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -249,7 +249,8 @@ app.whenReady().then(() => {
     addedTimer = setTimeout(() => { send('rl:matchAdded', { ids: [...new Set(addedIds.splice(0))] }); }, 500);
   });
   store.on('scanError', error => console.error('Scan:', error.message));
-  updater = new Updater({ dir: path.join(dataDir, 'updates'), version: app.getVersion(), installed: app.isPackaged, fetch: net.fetch, onChange: value => send('rl:updateState', value) });
+  // Node's fetch, not Electron's net.fetch: createWindow blocks all network use of the default session.
+  updater = new Updater({ dir: path.join(dataDir, 'updates'), version: app.getVersion(), installed: app.isPackaged, onChange: value => send('rl:updateState', value) });
   if (!hiddenMode) { void updater.check(); setInterval(() => void updater.check(), 6 * 3600000).unref(); }
   registerIpc(); createWindow(); store.watch(folders);
   void store.scan(folders).catch(error => console.error('Scan:', error.message));
