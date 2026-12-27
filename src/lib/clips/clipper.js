@@ -140,10 +140,9 @@ class Clipper {
         const desktop = 'DemoLab-History-' + randomBytes(16).toString('hex');
         emit('running', 'Starting Epic and Rocket League on a hidden desktop');
         host = await recorder.holdHelper(helper, ['desktop', desktop, bakkesExe, exe, app.uri]);
-        let exited = false;
-        host.exited?.then(() => { exited = true; });
+        const checkStartup = this.watchStartup(host);
         await bridge.waitFor(status => {
-          if (exited) throw new Error('Hidden desktop closed during startup');
+          checkStartup();
           if (!pluginAlive(status, this.wallNow())) return false;
           if (status.desktop !== desktop) throw new Error('Match History connected to a different desktop');
           return true;
@@ -476,17 +475,32 @@ class Clipper {
     const desktop = 'DemoLab-' + randomBytes(16).toString('hex');
     const host = await recorder.holdHelper(helper, ['desktop', desktop, bakkesExe, command.exe, ...command.args]);
     job.desktopHost = host;
-    let exited = false;
-    host.exited?.then(() => { exited = true; });
+    const checkStartup = this.watchStartup(host);
     emit('running', 'Waiting for hidden replay renderer');
     const status = await bridge.waitFor(s => {
-      if (exited) throw new Error('Hidden desktop closed during startup');
+      checkStartup();
       if (!pluginAlive(s, this.wallNow())) return false;
       if (s.video && s.video.desktop !== desktop) throw new Error('Replay renderer is on a different desktop');
       return s.video?.desktop === desktop;
     }, { signal, timeoutMs: 90000, timeoutMessage: 'Hidden renderer did not start. Check BakkesMod compatibility with your game version and the DemoLabBridge build.' });
     c.video = status.video;
     recorder.sourceInput(c, c.fps);
+  }
+  // The hidden desktop outlives a crashed game, so the game's process is watched too. It must be missing three times in
+  // a row, because the launcher can hand over from one process to the next.
+  watchStartup(host) {
+    let problem = null, seen = false, missing = 0, next = 0;
+    host.exited?.then(() => { problem = 'Hidden desktop closed during startup'; });
+    return () => {
+      if (problem) throw new Error(problem);
+      if (this.launcher.now() < next) return;
+      next = Infinity;
+      this.launcher.processes().then(({ rlRunning }) => {
+        seen ||= rlRunning;
+        missing = seen && !rlRunning ? missing + 1 : 0;
+        if (missing === 3) problem = 'Rocket League closed while it was starting. Start it once with BakkesMod to check that it works, then try again.';
+      }, () => {}).finally(() => { next = this.launcher.now() + 1000; });
+    };
   }
   async closeIsolated(host) {
     try {

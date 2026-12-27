@@ -25,7 +25,8 @@ set "IMGUI_DIR=%TEMP%\demolab-imgui-%RANDOM%-%RANDOM%"
 mkdir "%IMGUI_DIR%" || goto failed
 tar -xf "%BM_SDK%\imgui_bm.zip" -C "%IMGUI_DIR%" || goto failed
 set "GUI=%IMGUI_DIR%\imgui"
-cl.exe /nologo /std:c++20 /MD /O2 /EHsc /utf-8 /LD /I"%BM_SDK%\include" /I"%GUI%" "%GUI%\imgui.cpp" "%GUI%\imgui_draw.cpp" "%GUI%\imgui_widgets.cpp" DemoLabBridge.cpp ^
+rem Without this define, std::mutex crashes the game on PCs whose Visual C++ runtime is older than 14.40.
+cl.exe /nologo /std:c++20 /MD /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR /O2 /EHsc /utf-8 /LD /I"%BM_SDK%\include" /I"%GUI%" "%GUI%\imgui.cpp" "%GUI%\imgui_draw.cpp" "%GUI%\imgui_widgets.cpp" DemoLabBridge.cpp ^
     /link /INCREMENTAL:NO /MACHINE:X64 /IMPLIB:"DemoLabBridge.lib" ^
     /OUT:"%BM_OUTPUT%\DemoLabBridge.dll" "%BM_SDK%\lib\pluginsdk.lib" Kernel32.lib Shell32.lib Ole32.lib User32.lib Imm32.lib
 set "BM_BUILD_RESULT=%ERRORLEVEL%"

@@ -1013,6 +1013,23 @@ for (const mode of ['success', 'Epic open', 'Epic returned', 'startup failed', '
   });
 }
 
+test('a game that closes while starting ends the wait, but one missed check or a slow tasklist does not', async t => {
+  let now = 0;
+  const { clipper } = startupFixture(t, { now: () => now });
+  const check = clipper.watchStartup({});
+  const tick = async result => {
+    clipper.launcher.processes = async () => { if (result === 'timeout') throw new Error('tasklist'); return { rlRunning: result }; };
+    now += 1000; check(); await new Promise(setImmediate);
+  };
+  for (const running of [false, false, false, false, true, false, false, 'timeout', true, false, false, false]) await tick(running);
+  assert.throws(check, /Rocket League closed while it was starting/);
+});
+
+test('the BakkesMod plugin works with Visual C++ runtimes older than 14.40', () => {
+  // A mutex that never calls this import crashes the game there: see build.cmd.
+  assert.ok(fs.readFileSync(path.join(__dirname, '../vendor/bakkes/DemoLabBridge.dll')).includes('_Mtx_init_in_situ'));
+});
+
 test('a failed download marks the step that failed, not the clean-up after it', () => {
   const vm = require('node:vm'), context = vm.createContext({ errText: String });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/renderer/download.js'), 'utf8') + '\npaintGet = () => {};', context);
