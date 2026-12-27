@@ -1,0 +1,9 @@
+node_modules/
+tools/
+dist/
+build/ffmpeg/
+backup/
+.token-optimizer/
+# Leftovers of test runs, and real replays: they hold other players' names and account IDs.
+rl-platform-test-*/
+test/fixtures/*.replay

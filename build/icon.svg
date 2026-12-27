@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- The top bar's logo (index.html) in the two team colours: the installer and shortcut icon. -->
+  <radialGradient id="g" cx=".6" cy="0" r="1"><stop offset="0" stop-color="#1c4c9c"/><stop offset="1" stop-color="#0a1530"/></radialGradient>
+  <path d="M16 2h46v46L48 62H2V16z" fill="url(#g)"/>
+  <g fill="none" stroke-width="6"><path d="M8 43 18 22l10 20 4-8" stroke="#2b8cff"/><path d="m32 34 6-12 10 20 9-21" stroke="#ff7d1a"/></g>
+</svg>

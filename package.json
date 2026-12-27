@@ -1,0 +1,61 @@
+{
+  "name": "rl-demolab",
+  "productName": "Octane Lab",
+  "version": "1.0.0",
+  "description": "Rocket League stats, trophies, 2D replays and highlight clips from your own replays",
+  "author": "Ze-Chr0ME",
+  "repository": "github:Ze-Chr0ME/octane-lab",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "npx --yes electron-builder@26 --win nsis --publish never",
+    "release": "node scripts/release.js"
+  },
+  "devDependencies": {
+    "electron": "^44.0.0"
+  },
+  "build": {
+    "appId": "com.demolab.rl",
+    "productName": "Octane Lab",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "vendor/**",
+      "package.json",
+      "THIRD-PARTY.md"
+    ],
+    "extraResources": [
+      {
+        "from": "build/ffmpeg",
+        "to": "ffmpeg"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Octane Lab",
+      "artifactName": "Octane-Lab-Setup-${version}.${ext}"
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src file:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Octane Lab</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div>
+    <header class="top">
+      <!-- The logo is the skeletal formula of octane: eight carbons in a zigzag. It is also a form line. -->
+      <a class="brand" href="#/overview" style="color:inherit;text-decoration:none" aria-label="Octane Lab, overview">
+        <svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 16 8 6l6 10 6-10 2 3.330"/><path d="m22 9.330 4 6.670 6-10 5 10 5-12"/></svg><span>Octane Lab</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Pages"></nav>
+      <div class="top-tools">
+        <button class="get" id="update" aria-haspopup="dialog" hidden></button>
+        <button class="get" id="get" aria-haspopup="dialog"></button>
+        <button class="icon-btn" id="find" title="Find a player (Ctrl+K)" aria-label="Find a player"></button>
+        <button class="me" id="me" aria-label="Your profile and settings"></button>
+      </div>
+    </header>
+    <div class="viewing" id="viewing" hidden></div>
+  </div>
+  <main id="main" tabindex="-1"></main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="heat" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:color-mix(in oklab, var(--heat) 70%, #f33)"/><stop offset="1" style="stop-color:var(--heat)"/></linearGradient></defs></svg>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="unlock" popover="manual" role="region" aria-label="Trophy unlocked"></div>
+  <script src="core.js"></script>
+  <script src="data.js"></script>
+  <script src="field.js"></script>
+  <script src="pitch.js"></script>
+  <script src="overview.js"></script>
+  <script src="matches.js"></script>
+  <script src="match.js"></script>
+  <script src="modes.js"></script>
+  <script src="stats.js"></script>
+  <script src="trophies.js"></script>
+  <script src="clips.js"></script>
+  <script src="players.js"></script>
+  <script src="settings.js"></script>
+  <script src="card.js"></script>
+  <script src="download.js"></script>
+  <script src="update.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>
