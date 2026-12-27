@@ -515,6 +515,25 @@ test('Record installs before launching, waits for the bridge and then loads the 
   assert.equal(updates.at(-1).state, 'done');
 });
 
+for (const [message, encoders, state] of [
+  ['Screen capture failed: [vost#0:0/h264_amf @ 0] Task finished with error code: -1313558101', ['h264_amf', 'libx264', 'libx264'], 'done'],
+  ['Replay paused or not visible', ['h264_amf'], 'error']
+]) {
+  test('a failing graphics card encoder is replaced for the rest of the job, other errors stop it: ' + state, async t => {
+    t.mock.method(recorder, 'recordingEncoder', async ffmpeg => ({ ffmpeg, encoder: 'h264_amf' }));
+    t.mock.method(recorder, 'checkDisk', () => {});
+    const { clipper, updates } = startupFixture(t), used = [];
+    clipper.ensurePlugin = clipper.loadReplay = async () => {};
+    const seek = t.mock.method(clipper, 'viewAndSeek', async () => {});
+    clipper.recordHighlight = async ({ encoder }) => { used.push(encoder); if (encoder === 'h264_amf') throw new Error(message); };
+    clipper.record([{}, {}]);
+    await clipper.job.done; await clipper.closing;
+    assert.deepEqual(used, encoders);
+    assert.equal(seek.mock.callCount(), encoders.length);
+    assert.equal(updates.at(-1).state, state);
+  });
+}
+
 test('In game refuses an existing game with anti-cheat enabled', async t => {
   const { clipper, events } = startupFixture(t, {
     tasklist: () => '"RocketLeague.exe","1"',

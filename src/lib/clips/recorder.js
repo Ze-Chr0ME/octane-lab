@@ -9,7 +9,8 @@ const ENCODERS = {
   h264_nvenc: { filter: null,
     record: mbps => ['-c:v', 'h264_nvenc', '-preset', 'p4', '-rc', 'vbr', '-cq', '23', '-b:v', `${mbps}M`, '-maxrate', `${Math.round(mbps * 1.5)}M`, '-bufsize', `${mbps * 2}M`],
     clip: ['-c:v', 'h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '21', '-b:v', '0'] },
-  h264_amf: { filter: null,
+  // Some AMD cards refuse the BGRA frames that window capture leaves on the graphics card (SubmitInput error 18).
+  h264_amf: { filter: 'hwdownload,format=bgra,format=nv12',
     record: mbps => ['-c:v', 'h264_amf', '-quality', 'speed', '-rc', 'vbr_peak', '-b:v', `${mbps}M`, '-maxrate', `${Math.round(mbps * 1.5)}M`],
     clip: ['-c:v', 'h264_amf', '-quality', 'quality', '-rc', 'cqp', '-qp_i', '20', '-qp_p', '22'] },
   h264_qsv: { filter: 'hwmap=derive_device=qsv,format=qsv',

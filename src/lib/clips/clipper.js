@@ -525,7 +525,7 @@ class Clipper {
       if (c.capture === 'screen' && job.window && !job.window.isDestroyed()) { job.window.minimize(); minimized = true; }
       const selected = await recorder.recordingEncoder(ffmpeg, c, signal);
       ffmpeg = selected.ffmpeg;
-      const encoder = selected.encoder;
+      let encoder = selected.encoder;
       const helper = recorder.findHelper(this.appDir);
       const audioWarning = error => emit('running', 'Recording highlights', { log: error.message });
       const muted = new Set();
@@ -574,11 +574,21 @@ class Clipper {
         await this.loadReplay(bridge, file, replayId, signal, false);
         for (const item of group.sort((a, b) => a.highlight.t - b.highlight.t)) {
           recorder.checkDisk(outputDir);
-          emit('running', `Seeking to ${item.highlight.label}`);
-          const seekStatus = await this.viewAndSeek(bridge, replayId, frameTimes, item, c, signal);
-          emit('running', `Recording ${item.highlight.label}`);
-          await this.recordHighlight({ bridge, replayId, frameTimes, item, seekStatus, c, outputDir, ffmpeg, encoder, sound, signal,
-            onEncode: () => emit('running', `Encoding ${item.highlight.label}`) });
+          const capture = async () => {
+            emit('running', `Seeking to ${item.highlight.label}`);
+            const seekStatus = await this.viewAndSeek(bridge, replayId, frameTimes, item, c, signal);
+            emit('running', `Recording ${item.highlight.label}`);
+            await this.recordHighlight({ bridge, replayId, frameTimes, item, seekStatus, c, outputDir, ffmpeg, encoder, sound, signal,
+              onEncode: () => emit('running', `Encoding ${item.highlight.label}`) });
+          };
+          try { await capture(); }
+          catch (error) {
+            // A graphics card encoder can pass the check and still fail on the real picture. FFmpeg names it in the error.
+            if (signal.aborted || encoder === 'libx264' || !error.message.includes(encoder)) throw error;
+            encoder = 'libx264';
+            emit('running', 'Recording again without the graphics card encoder', { log: error.message });
+            await capture();
+          }
           completed++;
           emit('running', 'Clip saved', { log: item.highlight.label });
         }

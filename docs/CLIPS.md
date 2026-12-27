@@ -193,7 +193,7 @@ If that line says `True`, keep the anti-cheat error.
   - The window match uses both the exe and the title, because exe-only matching picked a helper window: for `explorer` it picked the taskbar, which cannot be captured (0x80070057).
   - The game is launched with `-windowed -ResX=W -ResY=H` from `clips.resolution` (default `1920x1080`). Octane Lab doesn't minimize itself. Other windows may cover the game; a minimized game stops drawing. The game saves these launch values as its own display settings, so before a windowed launch DemoLab copies `ResX`, `ResY`, `Fullscreen` and `Borderless` from `[SystemSettings]` in `TAGame/Config/TASystemSettings.ini` to `TASystemSettings.demolab-display.json` next to it. It writes them back once the game is closed, after the job or at the next DemoLab start, and then deletes the backup.
   - `screen` keeps the earlier `ddagrab` behaviour: whole monitor, Octane Lab minimizes itself.
-- Encoder probing still uses `ddagrab`. Both sources give d3d11 frames, so the encoder filter chains are shared.
+- Encoder probing still uses `ddagrab`. Both sources give d3d11 frames, so the encoder filter chains are shared. A card can still accept one source and refuse the other, so when the hardware encoder fails during a recording, the clip is recorded again with `libx264`, which also does the rest of the job.
 
 ## Game sound, muting and hidden game window
 
