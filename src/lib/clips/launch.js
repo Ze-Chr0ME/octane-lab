@@ -5,7 +5,6 @@ const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { setTimeout: delay } = require('node:timers/promises');
 const { performance } = require('node:perf_hooks');
-const { documentsDir } = require('../paths');
 
 const startupTimeout = 180000;
 const handoffGrace = 30000;
@@ -110,7 +109,7 @@ function writeDisplay(text, values) {
 
 class GameLauncher {
   constructor({ files = fs, env = process.env, exec = execFile, start = spawn, now = () => performance.now(), sleep = delay,
-    documents = () => documentsDir({ env }) } = {}) {
+    documents } = {}) {
     Object.assign(this, { files, env, exec, start, now, sleep, documents });
     this.cache = null;
   }

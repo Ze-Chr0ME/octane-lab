@@ -8,6 +8,7 @@ const { Settings } = require('./lib/settings');
 const { Store } = require('./lib/store');
 const { replayDirs, rrrocketPath } = require('./lib/paths');
 const { Clipper } = require('./lib/clips/clipper');
+const { GameLauncher } = require('./lib/clips/launch');
 const { createMontage } = require('./lib/clips/montage');
 const { progress } = require('./lib/progress');
 const { Updater } = require('./lib/updater');
@@ -54,9 +55,13 @@ function resolveHighlight(item, who) {
   }
   throw new Error('Highlight not found in this replay');
 }
+// Asked from Windows, not read with reg.exe, whose output garbles accents in the path.
+function documents() {
+  try { return app.getPath('documents'); } catch { return path.join(app.getPath('home'), 'Documents'); }
+}
 function folders() {
   // Mock runs never discover or scan the user's real Rocket League folders.
-  const dirs = mock ? [path.resolve(__dirname, '../test/fixtures')] : replayDirs(settings.get());
+  const dirs = mock ? [path.resolve(__dirname, '../test/fixtures')] : replayDirs(settings.get(), { documents: documents() });
   const imported = path.join(app.getPath('userData'), 'imported');
   return [...new Set([...dirs, ...(fs.existsSync(imported) ? [imported] : [])])];
 }
@@ -232,7 +237,7 @@ app.whenReady().then(() => {
   if (mock) settings.save({ replayDirs: [path.resolve(__dirname, '../test/fixtures')] });
   const dataDir = app.getPath('userData'), appDir = app.getAppPath(), parserPath = rrrocketPath({ appDir });
   store = new Store(dataDir, { appVersion: app.getVersion(), parserPath });
-  clipper = new Clipper({ dataDir, appDir, parserPath, settings, videosDir: app.getPath('videos'), appData: app.getPath('appData'),
+  clipper = new Clipper({ dataDir, appDir, parserPath, settings, launcher: new GameLauncher({ documents }), videosDir: app.getPath('videos'), appData: app.getPath('appData'),
     resolveHighlight, window: () => win, update: (owner, payload) => {
       const target = BrowserWindow.getFocusedWindow() || owner;
       if (target && !target.isDestroyed()) target.webContents.send('rl:recordUpdate', payload);

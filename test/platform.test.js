@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
-const { documentsDir, replayDirs, rrrocketPath } = require('../src/lib/paths');
+const { replayDirs, rrrocketPath } = require('../src/lib/paths');
 const { Settings } = require('../src/lib/settings');
 const { Store, LRU, needsParse } = require('../src/lib/store');
 const { parseReplay, headerSummary, runParser } = require('../src/lib/parseWorker');
@@ -21,27 +21,13 @@ function model(id = ID) {
     players: [{ id: 'epic:me', name: 'Me', platform: 'Epic', bot: false }], tracks: { t: [1] } };
 }
 const parsed = m => ({ id: m.id, modelV: m.v, summary: headerSummary(m), model: m });
-test('registry Documents parsing expands env variables and checks Steam, Epic and extra folders', () => {
-  const env = { USERPROFILE: 'C:\\Users\\test', OneDrive: 'D:\\OneDrive' }; let queried = false;
-  const exec = (command, args, options) => {
-    assert.equal(command, 'reg'); assert.equal(args[0], 'query'); assert.equal(args.at(-1), 'Personal');
-    assert.equal(options.windowsHide, true); queried = true;
-    return '\r\nHKEY_CURRENT_USER\\example\r\n    Personal    REG_EXPAND_SZ    %onedrive%\\Documents\r\n';
-  };
-  assert.equal(documentsDir({ exec, env }), 'D:\\OneDrive\\Documents');
-  const checked = [];
-  const dirs = replayDirs({ replayDirs: ['F:\\Extras', 'F:\\Extras', 'F:\\Missing'] }, {
-    exec, env, exists: dir => { checked.push(dir); return !dir.endsWith('Missing') && !dir.endsWith('Demos'); }
+test('replay folders are the Steam, Epic and extra ones that exist, also under a path with accents', () => {
+  const documents = 'C:\\Users\\J\u00e9r\u00f4me\\OneDrive\\Documents', checked = [];
+  const dirs = replayDirs({ replayDirs: ['%ONEDRIVE%\\Extras', 'F:\\Extras', 'F:\\Missing'] }, {
+    documents, env: { OneDrive: 'F:' }, exists: dir => { checked.push(dir); return !dir.endsWith('Missing') && !dir.endsWith('Demos'); }
   });
-  assert.equal(queried, true);
   assert.ok(checked.some(d => d.endsWith('TAGame\\Demos')));
-  assert.deepEqual(dirs, ['D:\\OneDrive\\Documents\\My Games\\Rocket League\\TAGame\\DemosEpic', 'F:\\Extras']);
-});
-test('Documents falls back on failed or malformed registry output; REG_SZ accepts spaces', () => {
-  const env = { USERPROFILE: 'C:\\Users\\test' };
-  assert.equal(documentsDir({ env, exec: () => { throw new Error('missing'); } }), 'C:\\Users\\test\\Documents');
-  assert.equal(documentsDir({ env, exec: () => 'unrelated' }), 'C:\\Users\\test\\Documents');
-  assert.equal(documentsDir({ env, exec: () => '  Personal REG_SZ D:\\My Documents\r\n' }), 'D:\\My Documents');
+  assert.deepEqual(dirs, [`${documents}\\My Games\\Rocket League\\TAGame\\DemosEpic`, 'F:\\Extras']);
 });
 test('parser resolution supports development and asar-free packaged app directories', () => {
   const appDir = path.resolve('dev'), resourcesPath = path.resolve('resources');
